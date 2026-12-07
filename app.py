@@ -68,6 +68,11 @@ def chat():
         return jsonify(reply='\n\n'.join(texts) or 'No pude interpretar tu mensaje. Intenta reformular tu consulta de soporte técnico.')
     except (requests.RequestException, KeyError, ValueError) as exc:
         app.logger.warning('Error IBM: %s', type(exc).__name__)
+        if getattr(exc, 'response', None) is not None:
+            app.logger.warning('Codigo HTTP IBM: %s', exc.response.status_code)
+            app.logger.warning('URL solicitada: %s', exc.response.url)
+            app.logger.warning('Metodo HTTP: %s', exc.response.request.method)
+            app.logger.warning('Respuesta IBM: %s', exc.response.text)
         return jsonify(error='No se pudo comunicar con IBM. Intenta nuevamente.'), 502
 
 
